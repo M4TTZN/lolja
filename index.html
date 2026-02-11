@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papiros do Conhecimento</title>
+    <style>
+        :root {
+            --paper-color: #f4e4bc;
+            --ink-color: #4e342e;
+            --accent: #d4a373;
+            --success: #6a994e;
+        }
+
+        body {
+            background-color: #2b2d42;
+            font-family: 'Segoe UI', serif;
+            color: var(--ink-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* Estilo do Calendário */
+        .calendar-container {
+            background: var(--paper-color);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 90%;
+            text-align: center;
+            border: 5px solid #a68966;
+        }
+
+        .grid-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .day-btn {
+            background: #d4a373;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .day-btn:hover { background: #bc8a5f; }
+
+        /* Estilo do Papiro (Modal) */
+        #papiro-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .papiro {
+            background-color: var(--paper-color);
+            width: 80%;
+            max-width: 500px;
+            padding: 40px;
+            position: relative;
+            border-left: 15px solid #a68966;
+            border-right: 15px solid #a68966;
+            box-shadow: 0 0 50px rgba(0,0,0,0.3);
+            background-image: radial-gradient(circle, #f4e4bc 0%, #e8d0a0 100%);
+            min-height: 300px;
+            text-align: center;
+        }
+
+        /* Botões de Resposta */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: rgba(255,255,255,0.5);
+            border: 2px solid var(--ink-color);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover { background: white; }
+
+        /* Mensagem de Sucesso */
+        #recompensa {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-top: 2px dashed var(--ink-color);
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <h2 style="color: white;">📜 Escolha o Dia da sua Jornada</h2>
+
+    <div class="calendar-container">
+        <select id="month-select" onchange="generateDays()">
+            <option value="0">Janeiro</option>
+            <option value="1" selected>Fevereiro</option>
+            <option value="2">Março</option>
+            </select>
+        <div class="grid-days" id="days-grid"></div>
+    </div>
+
+    <div id="papiro-overlay">
+        <div class="papiro">
+            <div id="pergunta-sessao">
+                <h3 id="titulo-pergunta">Desafio do Dia</h3>
+                <p id="texto-pergunta">O que fazer quando uma pessoa grita com você?</p>
+                <div class="options-container" id="opcoes">
+                    </div>
+            </div>
+
+            <div id="recompensa">
+                <div style="font-size: 40px;">🌟</div>
+                <h3 id="msg-motivacional">Muito bem!</h3>
+                <p id="solucao-pratica"></p>
+                <button onclick="fecharPapiro()" style="margin-top: 20px;">Fechar Papiro</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const perguntas = [
+        {
+            q: "Se alguém gritar com você, qual a melhor reação?",
+            options: [
+                {t: "Gritar mais alto", c: false},
+                {t: "Respirar fundo e me afastar", c: true},
+                {t: "Ficar parado sem fazer nada", c: false}
+            ],
+            motivacao: "Você é mestre das suas emoções!",
+            solucao: "Solução: Se afaste, beba água e espere o barulho diminuir para falar como se sente."
+        },
+        {
+            q: "Como entrar em uma roda de conversa?",
+            options: [
+                {t: "Interromper quem está falando", c: false},
+                {t: "Esperar um silêncio e dizer 'Oi'", c: true},
+                {t: "Ficar encarando sem falar", c: false}
+            ],
+            motivacao: "Sua voz é importante no tempo certo!",
+            solucao: "Solução: Observe o assunto. Se eles rirem, você pode rir junto e depois se apresentar."
+        }
+    ];
+
+    function generateDays() {
+        const grid = document.getElementById('days-grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 28; i++) { // Simplificado para o exemplo
+            const btn = document.createElement('button');
+            btn.className = 'day-btn';
+            btn.innerText = i;
+            btn.onclick = () => abrirPapiro(i);
+            grid.appendChild(btn);
+        }
+    }
+
+    function abrirPapiro(dia) {
+        const overlay = document.getElementById('papiro-overlay');
+        const perguntaSessao = document.getElementById('pergunta-sessao');
+        const recompensa = document.getElementById('recompensa');
+        const opcoesDiv = document.getElementById('opcoes');
+        
+        // Sorteia uma pergunta baseada no dia (ou aleatória)
+        const quiz = perguntas[dia % perguntas.length];
+
+        document.getElementById('texto-pergunta').innerText = quiz.q;
+        opcoesDiv.innerHTML = '';
+        recompensa.style.display = 'none';
+        perguntaSessao.style.display = 'block';
+
+        quiz.options.forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'option-btn';
+            b.innerText = opt.t;
+            b.onclick = () => {
+                if(opt.c) {
+                    perguntaSessao.style.display = 'none';
+                    recompensa.style.display = 'block';
+                    document.getElementById('msg-motivacional').innerText = quiz.motivacao;
+                    document.getElementById('solucao-pratica').innerText = quiz.solucao;
+                } else {
+                    alert("Tente outra vez! Respire fundo...");
+                }
+            };
+            opcoesDiv.appendChild(b);
+        });
+
+        overlay.style.display = 'flex';
+    }
+
+    function fecharPapiro() {
+        document.getElementById('papiro-overlay').style.display = 'none';
+    }
+
+    generateDays();
+</script>
+</body>
+</html>
